@@ -2919,11 +2919,23 @@ button {
   color: var(--ink);
 }
 
-.pagination a {
+.pagination a,
+.pagination button {
   color: var(--accent);
 }
 
-.pagination a:hover {
+.pagination button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.pagination a:hover,
+.pagination button:hover {
   color: var(--ink);
 }
 

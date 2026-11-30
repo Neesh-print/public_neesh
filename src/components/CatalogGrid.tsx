@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TitleGridCard } from './TitleGridCard';
 
 // Slim, public-only shape. The server page maps DB rows down to this before
@@ -26,22 +26,39 @@ export interface CatalogItem {
 // selecting that pill writes the param back so the URL can be shared.
 const NEESH_TITLES = 'Neesh Titles';
 const NEESH_FILTER_PARAM = 'neesh';
+// Titles per page. Divisible by 2, 3, 4 and 5 so every grid row is full.
+const PER_PAGE = 60;
 
 export function CatalogGrid({ items }: { items: CatalogItem[] }) {
   const [active, setActive] = useState('All');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('q');
     if (initial) setQuery(initial);
     if (params.get('filter') === NEESH_FILTER_PARAM) setActive(NEESH_TITLES);
+    const initialPage = Number.parseInt(params.get('page') ?? '', 10);
+    if (Number.isInteger(initialPage) && initialPage > 1) setPage(initialPage);
     function onSearch(event: Event) {
       setQuery((event as CustomEvent<string>).detail ?? '');
+      goToPage(1, false);
     }
     window.addEventListener('neesh:index-q', onSearch);
     return () => window.removeEventListener('neesh:index-q', onSearch);
   }, []);
+
+  // ?page= is written back (and dropped on page 1) so a page can be shared.
+  function goToPage(next: number, scroll = true) {
+    setPage(next);
+    const url = new URL(window.location.href);
+    if (next > 1) url.searchParams.set('page', String(next));
+    else url.searchParams.delete('page');
+    window.history.replaceState(null, '', url);
+    if (scroll) topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   function selectFilter(filter: string) {
     setActive(filter);
@@ -49,6 +66,7 @@ export function CatalogGrid({ items }: { items: CatalogItem[] }) {
     if (filter === NEESH_TITLES) url.searchParams.set('filter', NEESH_FILTER_PARAM);
     else url.searchParams.delete('filter');
     window.history.replaceState(null, '', url);
+    goToPage(1, false);
   }
 
   const filters = useMemo(() => {
@@ -73,6 +91,11 @@ export function CatalogGrid({ items }: { items: CatalogItem[] }) {
   const count = `${visible.length} ${visible.length === 1 ? 'title' : 'titles'}`;
   const filtered = active !== 'All' || needle.length > 0;
 
+  // Filters and search run across the whole index; only the result is paged.
+  const lastPage = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+  const current = Math.min(page, lastPage);
+  const pageItems = visible.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
   return (
     <>
       <div className="pill-bar" role="group" aria-label="Filter by niche">
@@ -88,7 +111,7 @@ export function CatalogGrid({ items }: { items: CatalogItem[] }) {
         ))}
       </div>
 
-      <div className="count-row">
+      <div className="count-row" ref={topRef}>
         <span className="count">{count}</span>
         {filtered && (
           <button
@@ -106,8 +129,9 @@ export function CatalogGrid({ items }: { items: CatalogItem[] }) {
       </div>
 
       {visible.length > 0 ? (
+        <>
         <div className="card-grid">
-          {visible.map((item, index) => (
+          {pageItems.map((item, index) => (
             <TitleGridCard
               key={item.id}
               eager={index < 4}
@@ -125,6 +149,28 @@ export function CatalogGrid({ items }: { items: CatalogItem[] }) {
             />
           ))}
         </div>
+        {lastPage > 1 && (
+          <nav className="pagination" aria-label="Pagination">
+            {current > 1 ? (
+              <button type="button" onClick={() => goToPage(current - 1)}>
+                Previous
+              </button>
+            ) : (
+              <span>Previous</span>
+            )}
+            <span className="current">
+              Page {current} of {lastPage}
+            </span>
+            {current < lastPage ? (
+              <button type="button" onClick={() => goToPage(current + 1)}>
+                Next
+              </button>
+            ) : (
+              <span>Next</span>
+            )}
+          </nav>
+        )}
+        </>
       ) : (
         <p className="index-empty">
           Nothing matches that yet. Try another category, or{' '}

@@ -83,20 +83,32 @@ export async function getAllVisibleTitleSlugs(): Promise<
   return (data ?? []).map((r) => ({ slug: r.slug, updated_at: r.updated_at }));
 }
 
-// Everything the catalog grid on the directory home needs, in one query.
-export async function getCatalogTitles(limit = 400): Promise<TitleFull[]> {
+// Everything the catalog grid on the directory home needs. Paged in 1000-row
+// chunks (PostgREST's default cap) so the index always holds every title; the
+// grid paginates on the client so search and niche filters still cover the
+// whole index. Pass `limit` only where a capped list is genuinely wanted.
+export async function getCatalogTitles(limit?: number): Promise<TitleFull[]> {
   if (!hasSupabaseEnv) return [];
-  const { data } = await anonClient()
-    .from('directory_titles')
-    .select(`${TITLE_SELECT}, directory_title_tags(*, tag:directory_tags(*))`)
-    .eq('removed', false)
-    .in('status', ['active', 'dormant'])
-    .or(PUBLIC_REVIEW_FILTER)
-    .order('name')
-    .limit(limit);
-  return ((data as unknown as (TitleWithPublisher & {
-    directory_title_tags: TagLink[];
-  })[]) ?? []).map((row) => ({
+  const client = anonClient();
+  const pageSize = 1000;
+  const rows: (TitleWithPublisher & { directory_title_tags: TagLink[] })[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const to = limit ? Math.min(from + pageSize, limit) - 1 : from + pageSize - 1;
+    if (to < from) break;
+    const { data, error } = await client
+      .from('directory_titles')
+      .select(`${TITLE_SELECT}, directory_title_tags(*, tag:directory_tags(*))`)
+      .eq('removed', false)
+      .in('status', ['active', 'dormant'])
+      .or(PUBLIC_REVIEW_FILTER)
+      .order('name')
+      .order('id')
+      .range(from, to);
+    if (error || !data) break;
+    rows.push(...(data as unknown as typeof rows));
+    if (data.length < to - from + 1) break;
+  }
+  return rows.map((row) => ({
     ...row,
     tags: orderTags(row.directory_title_tags ?? []),
   }));
