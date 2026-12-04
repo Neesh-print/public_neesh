@@ -40,7 +40,7 @@ export default function AboutPage() {
           <div className="about-col">
             <h2>What we&rsquo;re building</h2>
             <p>
-              300+ independent titles from 30+ countries. Food, music, fashion, sport,
+              500+ independent titles from 30+ countries. Food, music, fashion, sport,
               architecture, art, travel, and about thirty other niches.
             </p>
             <p>

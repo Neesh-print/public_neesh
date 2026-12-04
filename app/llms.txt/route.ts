@@ -12,7 +12,7 @@ export async function GET() {
     '> Neesh is the index of independent print: a database of independent magazines, the shops that stock them, and a wholesale marketplace connecting publishers with the spaces that sell them.',
     '',
     '## Find magazines',
-    `- [The Index](${canonical('/index')}): 300+ independent magazines from 30+ countries, browsable by niche.`,
+    `- [The Index](${canonical('/index')}): 500+ independent magazines from 30+ countries, browsable by niche.`,
     `- Title pages live at ${canonical('/titles/')}{slug}, with the publisher, description and where each title is stocked.`,
     '',
     '## Where to buy independent magazines',
