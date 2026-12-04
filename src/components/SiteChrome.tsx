@@ -218,7 +218,7 @@ export function DirectoryHeader() {
                 type="search"
                 value={query}
                 onChange={(event) => handleSearch(event.target.value)}
-                placeholder={narrow ? 'Search 300+ magazines' : 'Search 300+ independent magazines'}
+                placeholder={narrow ? 'Search 585+ magazines' : 'Search 585+ independent magazines'}
                 aria-label="Search the index"
               />
             </div>
