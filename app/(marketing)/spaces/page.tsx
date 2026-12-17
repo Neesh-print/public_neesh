@@ -15,7 +15,7 @@ const ROOMS: [string, string, string, string][] = [
     'Magazine shops and bookstores',
     'Titles your customers can\u2019t find anywhere else give them a reason to come back.',
     'Neesh Titles',
-    '/index',
+    '/index?filter=neesh',
   ],
   [
     'Spas, salons and clinics',
@@ -299,7 +299,7 @@ export default function SpacesPage() {
                 Publishers set a suggested retail price on every title. Each one sets its own
                 wholesale price too, so you see your margin on every title before you order.
               </p>
-              <Link href="/index" className="btn solid">
+              <Link href="/index?filter=neesh" className="btn solid">
                 Browse what&rsquo;s ready to order
                 <ArrowIcon />
               </Link>
