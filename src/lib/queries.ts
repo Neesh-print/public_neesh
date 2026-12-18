@@ -67,6 +67,17 @@ export async function getFeaturedTitles(limit = 8): Promise<TitleWithPublisher[]
   return (data as unknown as TitleWithPublisher[]) ?? [];
 }
 
+// Titles a space can order on Neesh today, newest listing first. Runs the
+// "Ready to order" marquee on /spaces.
+export async function getOrderableTitles(limit = 15): Promise<TitleWithPublisher[]> {
+  if (!hasSupabaseEnv) return [];
+  const { data } = await visibleTitles()
+    .eq('available_on_neesh', true)
+    .order('neesh_listed_at', { ascending: false, nullsFirst: false })
+    .limit(limit);
+  return (data as unknown as TitleWithPublisher[]) ?? [];
+}
+
 export async function getAllVisibleTitleSlugs(): Promise<
   { slug: string; updated_at: string }[]
 > {

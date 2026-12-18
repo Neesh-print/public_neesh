@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowIcon } from '@/components/Logo';
+import { RoomPicker, type Room } from '@/components/RoomPicker';
+import { getOrderableTitles } from '@/lib/queries';
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: 'For Spaces | Neesh',
@@ -9,134 +13,127 @@ export const metadata: Metadata = {
   alternates: { canonical: '/spaces' },
 };
 
-// Space type, why print works there, what to start with, and where that leads.
-const ROOMS: [string, string, string, string][] = [
-  [
-    'Magazine shops and bookstores',
-    'Titles your customers can\u2019t find anywhere else give them a reason to come back.',
-    'Neesh Titles',
-    '/index?filter=neesh',
-  ],
-  [
-    'Spas, salons and clinics',
-    'You can\u2019t shorten the wait. You can give people something better than their phone to spend it with.',
-    'Slow Read',
-    '/packs',
-  ],
-  [
-    'Caf\u00e9s, wine bars and grocers',
-    'Something to read while the order\u2019s up, and something to take home with the beans.',
-    'The Spread',
-    '/packs',
-  ],
-  [
-    'Record shops and bars',
-    'Your customers already pay for physical media because they love it. A magazine is the easiest thing to add at the counter.',
-    'Liner Notes',
-    '/packs',
-  ],
-  [
-    'Fashion boutiques',
-    'The right magazines tell shoppers what your racks are about before anyone says a word.',
-    'Tear Sheet',
-    '/packs',
-  ],
-  [
-    'Hotels and design shops',
-    'Guests notice what\u2019s on the table. A good stack says someone with taste put the room together.',
-    'Fine Print',
-    '/packs',
-  ],
-  [
-    'Outdoor and sport shops',
-    'A new issue gives regulars a reason to stop in between gear purchases.',
-    'Dog Ear',
-    '/packs',
-  ],
-];
-
-const HOW_SHOPS: [string, string, string][] = [
-  ['01', 'Find titles', 'Browse the Index by subject, country and feel.'],
-  ['02', 'Order direct', 'Pay each publisher\u2019s wholesale price, with shipping shown at checkout.'],
-  ['03', 'Get it from the source', 'Publishers ship straight to your shop.'],
-  ['04', 'Ask for what\u2019s missing', 'Request any title and we\u2019ll go after it.'],
-  ['05', 'Talk to the people behind it', 'Message publishers about back issues or events.'],
-];
-
-const HOW_NEW: [string, string, string][] = [
-  ['01', 'Pick your pack', 'One for each kind of space.'],
-  ['02', 'We do the choosing', 'Eight to ten titles, $200 shipped.'],
-  ['03', 'Keep it fresh', 'Swap packs each season, or move to single titles.'],
+const ROOMS: Room[] = [
+  {
+    space: 'Magazine shops and bookstores',
+    why: 'Titles your customers can\u2019t find anywhere else give them a reason to come back.',
+    start: 'Neesh Titles',
+    href: '/index?filter=neesh',
+    image: '/assets/shop-shelves.jpg',
+    position: 'center 85%',
+  },
+  {
+    space: 'Spas, salons and clinics',
+    why: 'Give people something better than their phone to spend the wait with.',
+    start: 'Slow Read',
+    href: '/packs',
+    image: '/assets/pack-slow-read.jpg',
+  },
+  {
+    space: 'Caf\u00e9s, wine bars and grocers',
+    why: 'Something to read while the order\u2019s up, and something to take home with the beans.',
+    start: 'The Spread',
+    href: '/packs',
+    image: '/assets/pack-the-spread.jpg',
+  },
+  {
+    space: 'Record shops and bars',
+    why: 'Your customers already pay for physical media. A magazine is the easiest thing to add at the counter.',
+    start: 'Liner Notes',
+    href: '/packs',
+    image: '/assets/pack-liner-notes.jpg',
+  },
+  {
+    space: 'Fashion boutiques',
+    why: 'The right magazines tell shoppers what your racks are about before anyone says a word.',
+    start: 'Tear Sheet',
+    href: '/packs',
+    image: '/assets/pack-tear-sheet.jpg',
+  },
+  {
+    space: 'Hotels and design shops',
+    why: 'A good stack says someone with taste put the room together.',
+    start: 'Fine Print',
+    href: '/packs',
+    image: '/assets/pack-fine-print.jpg',
+  },
+  {
+    space: 'Outdoor and sport shops',
+    why: 'A new issue gives regulars a reason to stop in between gear purchases.',
+    start: 'Dog Ear',
+    href: '/packs',
+    image: '/assets/pack-dog-ear.jpg',
+  },
 ];
 
 const FAQ: [string, string][] = [
-  ['Do I need a distributor account?', 'No. One Neesh account lets you order from every publisher on it.'],
   ['Is there a minimum order?', 'Each publisher sets its own. Most titles start at one copy.'],
   [
     'Who ships my order, and what does shipping cost?',
-    'The publisher ships straight to you. Shipping is calculated at checkout from the publisher\u2019s rates, so you see the full cost before you pay.',
+    'Each publisher ships its own titles straight to you, so each one has its own shipping charge at checkout. You see the full cost before you pay.',
   ],
-  [
-    'I\u2019m ordering from several publishers. How does shipping work?',
-    'Each publisher ships its own titles, so each one has its own shipping charge at checkout. Ordering a few titles from the same publisher keeps shipping down.',
-  ],
-  ['How do I pay?', 'By card at checkout. Publishers are paid once your order ships.'],
   [
     'Can I return unsold copies?',
     'It depends on the publisher. Each one sets its own returns policy, so message them before you order if you want to check.',
   ],
-  [
-    'A title I want isn\u2019t on Neesh.',
-    'Request it from its page in the Index and we\u2019ll go after it for you.',
-  ],
-  ['Can I talk to a publisher before I order?', 'Yes. Message them directly from Neesh.'],
   [
     'I\u2019ve never sold magazines. Where do I put them?',
     'Somewhere people already pause. Next to the register, on the waiting-area table, by the window seat. Covers facing out, at eye or hand height.',
   ],
   [
     'Do I have to sell them?',
-    'Your call. A pack works as part of the room whether or not you sell a copy. Sell them at cover price and the pack pays for itself once three out of four copies go.',
+    'Your call. A pack works as part of the room whether or not you sell a copy.',
   ],
   [
-    'What if customers take copies?',
-    'Put one reading copy of each title out and keep the rest at the register.',
-  ],
-  [
-    'How long does a pack last?',
-    'A season or about three months. Then swap in the next one, or start ordering single titles.',
+    'A title I want isn\u2019t on Neesh.',
+    'Request it from its page in the Index and we\u2019ll go after it for you.',
   ],
 ];
 
-export default function SpacesPage() {
+export default async function SpacesPage() {
+  const titles = await getOrderableTitles(15);
+
+  const marqueeSeq = (
+    <div className="marquee-seq">
+      <span className="tag" style={{ color: 'var(--faint-on-dark)' }}>
+        Ready to order
+      </span>
+      {titles.map((t) => (
+        <Link key={t.slug} href={`/titles/${t.slug}`} tabIndex={-1}>
+          {t.name}
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero spaces-hero">
         <img
           fetchPriority="high"
           src="/assets/shop-browsing.jpg"
           alt="People browsing the magazine shelves in a shop"
-          style={{ objectPosition: '50% 42%' }}
+          style={{ objectPosition: '50% 60%' }}
         />
         <div
           className="scrim"
           style={{
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.58) 30%, rgba(0,0,0,0.66) 60%, rgba(0,0,0,0.82) 100%)',
+              'linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.46) 35%, rgba(0,0,0,0.82))',
           }}
         />
         <div className="page-hero-content">
           <span className="eyebrow">For spaces</span>
-          <h1 style={{ maxWidth: '16ch' }}>The magazines no one else carries. Straight from the source.</h1>
+          <h1>
+            <span>The magazines no&nbsp;one&nbsp;else carries.</span>{' '}
+            <span>Straight from the&nbsp;source.</span>
+          </h1>
           <div className="page-hero-row">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <p>
-                Whether you run a magazine shop or you&rsquo;re adding your first shelf, Neesh
-                connects you with independent publishers around the world. Order title by title, or
-                start with a pack chosen for your kind of space.
-              </p>
-            </div>
-            <div className="page-hero-cta" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <p>
+              Neesh connects you with independent publishers around the world. Order title by title,
+              or start with a pack chosen for your kind of&nbsp;space.
+            </p>
+            <div className="page-hero-cta">
               <Link href="/auth/space" className="btn white hero">
                 Order magazines
                 <ArrowIcon />
@@ -149,186 +146,149 @@ export default function SpacesPage() {
         </div>
       </section>
 
-      <section className="plain-section">
-        <div className="wrap">
-          <div className="feature-copy" style={{ gap: 22 }}>
-            <span className="eyebrow muted">Why print</span>
-            <h2 className="d2" style={{ maxWidth: '20ch' }}>
-              What a magazine does for your space
-            </h2>
-            <p className="lede" style={{ maxWidth: '56ch' }}>
-              People forget the room that looked like their feed. They remember what they picked
-              up. A magazine gives a customer something to hold, a reason to stay a little longer
-              and something to leave with.
-            </p>
-            <p className="lede" style={{ maxWidth: '56ch' }}>
-              Print has a bad reputation in small shops, and for a fair reason. Shops buy it the
-              way newsstands did, putting up a wall of titles and hoping something hits. A handful
-              of well-chosen covers, facing out and changed with the seasons, gets picked up and
-              bought.
-            </p>
+      {titles.length > 0 && (
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {marqueeSeq}
+            {marqueeSeq}
           </div>
         </div>
-      </section>
+      )}
 
-      <section className="benefits">
+      <section className="spaces-section">
         <div className="wrap">
-          <span className="eyebrow on-black">Print works in rooms like yours</span>
-          <div className="benefits-grid">
-            {ROOMS.map(([space, why, start, href]) => (
-              <div className="benefit" key={space}>
-                <h3>{space}</h3>
-                <p>{why}</p>
-                <p>
-                  Start with{' '}
-                  <Link href={href} className="text-link">
-                    {start}
-                  </Link>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="manifesto">
-        <div className="wrap">
-          <span className="eyebrow on-black">Why Neesh</span>
-          <h2 style={{ maxWidth: '18ch', marginBottom: 'clamp(36px,4.4vw,64px)' }}>
-            Why so many magazine shelves look alike
-          </h2>
-          <div className="manifesto-cols">
-            <div className="manifesto-col">
-              <span className="manifesto-num">01</span>
-              <p>
-                Most shops order through the same few distributors, so most shops end up carrying
-                the same titles. Customers notice. A shelf they could find anywhere gives them no
-                reason to come back to yours.
-              </p>
-              <p>
-                The titles that make a shop worth the trip usually come from small publishers, and
-                small publishers are the hardest to order from. One wants an email, the next sends a
-                PayPal invoice, a third ships from Lisbon with customs fees you only learn about at
-                the door. Most buyers try a few and give up.
+          <div className="feature-cols">
+            <div className="feature-copy">
+              <h2 className="d2">People remember what they picked up</h2>
+              <p className="lede">
+                A magazine gives a customer something to hold, a reason to stay a little longer and
+                something to leave with. You don&rsquo;t need a wall of titles. A handful of
+                well-chosen covers, facing out and changed with the seasons, gets picked up and
+                bought.
               </p>
             </div>
-            <div className="manifesto-col">
-              <span className="manifesto-num accent" style={{ color: 'var(--accent)' }}>
-                02
-              </span>
-              <p
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontVariationSettings: "'wdth' 110",
-                  fontWeight: 600,
-                  fontSize: 'clamp(22px,2.4vw,36px)',
-                  lineHeight: 1.14,
-                  letterSpacing: '-0.024em',
-                  maxWidth: '24ch',
-                  color: '#fff',
-                }}
-              >
-                Neesh puts those publishers in one place, so the titles that set your shop apart
-                are as easy to order as everything else on your shelf.
-              </p>
-              <p>
-                If you&rsquo;re adding your first shelf, skip the research. Pick the pack made for
-                your kind of space and we&rsquo;ll choose the titles and send them to you.
-              </p>
+            <div className="spaces-crop">
+              <img
+                loading="lazy"
+                decoding="async"
+                className="spaces-photo"
+                src="/assets/bench-tempura.jpg"
+                alt="Someone reading a copy of Tempura, with Mascot on the table beside them"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="plain-section">
-        <div className="wrap">
-          <h2 className="section-label">How it works</h2>
-          <span className="eyebrow muted" style={{ display: 'block', marginBottom: 18 }}>
-            If you already sell magazines
-          </span>
-          <div
-            className="how-grid"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))' }}
-          >
-            {HOW_SHOPS.map(([num, heading, body]) => (
-              <div className="how-col" key={num}>
-                <span className="how-num">{num}</span>
-                <h3>{heading}</h3>
-                <p>{body}</p>
-              </div>
-            ))}
-          </div>
-          <span
-            className="eyebrow muted"
-            style={{ display: 'block', marginTop: 'clamp(40px,5vw,72px)', marginBottom: 18 }}
-          >
-            If you&rsquo;re new to print
-          </span>
-          <div className="how-grid">
-            {HOW_NEW.map(([num, heading, body]) => (
-              <div className="how-col" key={num}>
-                <span className="how-num">{num}</span>
-                <h3>{heading}</h3>
-                <p>{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <RoomPicker rooms={ROOMS} />
 
-      <section className="feature-band tint">
+      <section className="spaces-section tint">
         <div className="wrap">
           <div className="feature-cols">
             <img
               loading="lazy"
               decoding="async"
-              className="feature-img"
-              src="/assets/pack-slow-read.jpg"
-              alt="A stack of independent magazines"
+              className="spaces-photo"
+              src="/assets/flatlay-red-wide.jpg"
+              alt="Independent magazines laid out on a red backdrop"
             />
             <div className="feature-copy">
-              <span className="eyebrow dim">What you can order</span>
-              <h2 className="d2">Start with a few copies</h2>
-              <p className="lede">
-                Dozens of independent titles are ready to order today, with hundreds more on the
-                Index, from literary quarterlies to sports, art and photography. Most titles
-                don&rsquo;t have minimum order amounts, so you can test a title before you commit a
-                shelf to it.
+              <h2 className="d2">Why so many shelves look&nbsp;alike</h2>
+              <p className="lede" style={{ maxWidth: '54ch' }}>
+                Most shops order through the same few distributors. The titles that make a shop
+                worth the trip come from small publishers, and they&rsquo;re the hardest to order
+                from. One wants an email, the next sends a PayPal invoice, a third ships from Lisbon
+                with customs fees you only learn about at the door.
               </p>
-              <p className="lede">
-                Publishers set a suggested retail price on every title. Each one sets its own
-                wholesale price too, so you see your margin on every title before you order.
+              <p className="spaces-pull">
+                Neesh puts those publishers in one place, as easy to order as everything else on
+                your shelf.
               </p>
-              <Link href="/index?filter=neesh" className="btn solid">
-                Browse what&rsquo;s ready to order
-                <ArrowIcon />
-              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="tint-section">
-        <div className="wrap">
-          <h2 className="section-label">FAQ</h2>
-          <div className="faq-list">
+      <section className="ways">
+        <Link href="/index?filter=neesh" className="way">
+          <img loading="lazy" decoding="async" src="/assets/table-sport.jpg" alt="" />
+          <span className="scrim" />
+          <div className="way-content">
+            <span className="eyebrow white">If you already sell magazines</span>
+            <h2>Order direct, title by title</h2>
+            <p>
+              Pay each publisher&rsquo;s wholesale price and see your margin before you order. Most
+              titles have no minimum, and publishers ship straight to your&nbsp;shop.
+            </p>
+            <span className="btn white">
+              Browse what&rsquo;s ready to order
+              <ArrowIcon />
+            </span>
+          </div>
+        </Link>
+        <Link href="/packs" className="way">
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/assets/pack-the-spread.jpg"
+            alt=""
+            style={{ objectPosition: 'center 40%' }}
+          />
+          <span className="scrim" />
+          <div className="way-content">
+            <span className="eyebrow white">If you&rsquo;re new to print</span>
+            <h2>
+              <span>Pick your pack.</span> <span>We do the choosing.</span>
+            </h2>
+            <p>
+              Eight to ten titles for your kind of space, $200 shipped. Swap packs each season, or
+              move to single&nbsp;titles.
+            </p>
+            <span className="btn white">
+              See the packs
+              <ArrowIcon />
+            </span>
+          </div>
+        </Link>
+      </section>
+
+      <section className="spaces-section">
+        <div className="wrap fold">
+          <h2 className="d2">FAQ</h2>
+          <div className="fold-list">
             {FAQ.map(([q, a]) => (
-              <div className="faq-row" key={q}>
-                <h3>{q}</h3>
+              <details key={q}>
+                <summary>
+                  <span>{q}</span>
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <path d="M1 8h14" />
+                    <path className="v" d="M8 1v14" />
+                  </svg>
+                </summary>
                 <p>{a}</p>
-              </div>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="closing closing-big-cta">
-        <img loading="lazy" decoding="async" src="/assets/table-sport.jpg" alt="Magazines laid out on a table" style={{ opacity: 0.42 }} />
+      <section className="closing closing-big-cta spaces-closing">
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/couch-pair.jpg"
+          alt="Two people reading magazines on a couch"
+          style={{ objectPosition: 'center 45%', opacity: 0.45 }}
+        />
         <div className="closing-content">
-          <h2 style={{ maxWidth: '20ch' }}>Give your customers a reason to come back</h2>
-          <p style={{ color: '#fff', maxWidth: '44ch' }}>
-            Open a shop account in a few minutes and order your first magazines today.
-          </p>
+          <h2>Give your customers a reason to come&nbsp;back</h2>
           <div className="closing-ctas">
             <Link href="/auth/space" className="btn white hero">
               Open a shop account
