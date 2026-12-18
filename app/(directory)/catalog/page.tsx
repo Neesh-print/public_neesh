@@ -15,7 +15,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: 'The index of independent print | Neesh',
   description:
-    '300+ independent magazines from 30+ countries. Browse by niche, find what belongs on your shelf, and get it.',
+    '500+ independent magazines from 30+ countries. Browse by niche, find what belongs on your shelf, and get it.',
   alternates: { canonical: canonical('/index') },
   openGraph: {
     title: 'The index of independent print | Neesh',

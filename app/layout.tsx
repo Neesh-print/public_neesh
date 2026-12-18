@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s',
   },
   description:
-    'Where indie mags meet the shops, cafés, hotels, and waiting rooms that stock them. Browse 300+ indie titles. Flat 10 percent fee.',
+    'Where indie mags meet the shops, cafés, hotels, and waiting rooms that stock them. Browse 500+ indie titles. Flat 10 percent fee.',
   openGraph: {
     type: 'website',
     siteName: 'Neesh',

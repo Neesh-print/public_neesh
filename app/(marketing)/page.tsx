@@ -11,7 +11,7 @@ const FILM_URL = 'https://www.youtube.com/watch?v=393cjk5hc5Q';
 
 const TITLE = 'Neesh | Discover & Stock Independent Magazines';
 const DESCRIPTION =
-  'Explore 300+ independent magazines from 30+ countries. Discover new titles, find stockists, or stock your space with curated packs.';
+  'Explore 500+ independent magazines from 30+ countries. Discover new titles, find stockists, or stock your space with curated packs.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -47,7 +47,7 @@ export default async function HomePage() {
         <img fetchPriority="high" src="/assets/flatlay-red-wide.jpg" alt="Independent magazines laid out on a red backdrop" />
         <div className="scrim" />
         <div className="home-hero-content">
-          <span className="eyebrow">Independent magazines &middot; 300+ titles &middot; 30+ countries</span>
+          <span className="eyebrow">Independent magazines &middot; 500+ titles &middot; 30+ countries</span>
           <ScannedLine />
           <h1 className="d1">Where independent magazines find their people.</h1>
           <div className="home-hero-row">
